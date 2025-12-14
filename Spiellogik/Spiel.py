@@ -81,7 +81,8 @@ class Spiel(ABC):
 
             letztes_feedback = feedback
 
-            self._zug_list.append(versuch, feedback)
+            neuer_zug = Zug(versuch, feedback)
+            self._zug_list.append(neuer_zug)
 
             # prüfen ob gewonnen
             if feedback.schwarz_anz == 4:
