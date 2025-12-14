@@ -5,10 +5,11 @@ from Rater import Rater
 
 
 class SuperHirnSpiel:
-    def __init__(self, codierer:Codierer, rater:Rater, max_versuche:int):
+    def __init__(self, codierer:Codierer, rater:Rater, max_versuche:int, super_superhirn=False):
         self.codierer = codierer
         self.rater = rater
         self.max_versuche = max_versuche
+        self.super_superhirn = super_superhirn
 
     def spielen(self):
         print("SUPERHIRN")
@@ -50,3 +51,6 @@ class SuperHirnSpiel:
         print(f"Die Geheimcode war: {geheimcode}")
         return False
 
+
+    def get_super_superhirn(self): #Funktion die zurückgibt ob es SuperSuperhirn ist
+        return self.super_superhirn

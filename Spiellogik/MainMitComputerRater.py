@@ -3,7 +3,8 @@ from MenschCodierer import MenschCodierer
 from superhirnspiel import SuperHirnSpiel
 from MenschRater import MenschRater
 from ComputerRater import ComputerRater
-from Algorithmus import KonkreterAlgorithmus1
+from Algorithmus import KnuthAlgorithmus
+
 
 def main():
     print("SUPERHIRN")
@@ -18,7 +19,7 @@ def main():
         rater = MenschRater()
     elif choice == "2":
         codierer = MenschCodierer()
-        algorithmus = KonkreterAlgorithmus1() #soll später vom user ausgewählt werden
+        algorithmus = KnuthAlgorithmus() #soll später vom user ausgewählt werden
         rater = ComputerRater(algorithmus)
     else:
         print("Ungültige Auswahl!")
