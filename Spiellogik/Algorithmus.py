@@ -40,16 +40,21 @@ class KnuthAlgorithmus(Algorithmus):
             neuer_ratecode = (1, 1, 2, 2)
             self.moegliche_geheimcodes = self.answer_list.copy()
             self.alter_rateversuch = neuer_ratecode
+            #debug
+            print("erster Rateversuch")
         else:
             if not self.moegliche_geheimcodes:
-                self.moegliche_geheimcodes = self.answer_list.copy()
+                self.moegliche_geheimcodes = self.answer_list.copy() #wenn es noch keine Liste von möglichen Codes 
+                                                                    #gibt wird erstmal die ganze answer_list benutzt
             
             neue_moegliche_geheimcodes = []
             for geheimcode, feedback in self.score_dictionary[self.alter_rateversuch].items():
-                if feedback == rueckmeldung:
+                if feedback == rueckmeldung: #es werden nur geheimcodes in neue mögliche Geheimcodes aufgenommen die mit dem letzten Feedback übereinstimmen
                     neue_moegliche_geheimcodes.append(geheimcode)
 
             self.moegliche_geheimcodes = neue_moegliche_geheimcodes
+            #debug
+            print("mögliche Geheimcodes neu gesetzt")
             
             if len(self.moegliche_geheimcodes) == 1:
                 neuer_ratecode = self.moegliche_geheimcodes[0]
@@ -104,6 +109,9 @@ class KnuthAlgorithmus(Algorithmus):
             answer_list = self.cartesian_product(*[1, 2, 3, 4, 5, 6], positions=4)
         if super_superhirn:
             answer_list = self.cartesian_product(*[1, 2, 3, 4, 5, 6, 7, 8], positions=5)
+
+            #debug
+        print("answerList erstellt")
         return list(answer_list)
     
 
@@ -115,6 +123,9 @@ class KnuthAlgorithmus(Algorithmus):
                 anz_schwarz, anz_weiss = self.berechne_rueckmeldung(rateversuch, geheimcode) #für jeden geheimcode die rückmeldung berechnen
                 inner_dict[geheimcode] = (anz_schwarz, anz_weiss) #Rückmeldung in innerem dict speichern
             self.score_dictionary[rateversuch] = inner_dict #inneres dict für jeden rateversuch speichern 
+
+            #debug
+        print("score_dict erstellt")
         return self.score_dictionary
          
 
@@ -142,19 +153,3 @@ class KnuthAlgorithmus(Algorithmus):
             anz_weiss += min(anzahl_rateversuch, anzahl_geheimcode)
     
         return anz_schwarz, anz_weiss
-
-
-#später löschen, zum Testen vom kartesischen Produkt
-def main():
-    generator = KonkreterAlgorithmus1.cartesian_product(*[1, 2, 3, 4, 5, 6], positions=4)
-
-    alle_codes = list(generator)
-
-    for code in alle_codes:
-        print(code)
-
-    for i, code in enumerate(alle_codes, 1):
-        print(f"{i:4d}: {code}")
-
-if __name__ == "__main__":
-    main()
