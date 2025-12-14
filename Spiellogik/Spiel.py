@@ -52,65 +52,54 @@ class Spiel(ABC):
         return self._sprache
 
 
-    def speichern(self):
-        """Jeder Versuch wird in der Liste `zug` gespeichert.
+    def spielen(self):
+        print("SUPERHIRN")
 
-        :param farbcode: Der vom Rater erzeugte Schätzungscode (Frage).
-        :param ruckmeldung_code: Die vom Codierer gelieferte Bewertung (Antwort) zum geschätzten Code.
-        """
-        # kein parameter für rater code_herausfinden, falls es der erste Zug ist
-        if self._zug_list is None:
-            letzte_rueckmeldung = None
-        else:
-            letzte_rueckmeldung = self._zug_list[-1]
+        # step 1: codierer legt geheimcode fest
+        print("1=ROT, 2=GRÜN, 3=GELB, 4=BLAU, 5=ORANGE, 6=BRAUN, 7=WEIß, 8=SCHWARZ")
+        print("\nstep 1- Codierer legt Geheimcode fest...")
+        geheimcode = self.codierer.lege_geheim_code_fest()
 
-        farbcode = self._rater.code_herausfinden(letzte_rueckmeldung)
-        ruckmeldung_code = self._codierer.lege_geheim_code_fest(farbcode)
-        neue_zug = Zug(farbcode, ruckmeldung_code)
-        self._zug_list.append(neue_zug)
+        print(f"testing- geheimcode: {geheimcode}")
+
+        letztes_feedback = None
+
+        # step 2: rater ratet code
+        print("\nstep 2- Rater versucht Code zu raten...")
+
+        for versuch_nr in range(1, self.max_versuche):
+            print(f"\n--- Versuch {versuch_nr}/{self.max_versuche} ---")
+
+            print("Machen Sie ein Versuch! ")
+            print("1=ROT, 2=GRÜN, 3=GELB, 4=BLAU, 5=ORANGE, 6=BRAUN, 7=WEIß, 8=SCHWARZ")
+            # rateversuch eingeben
+            versuch = self.rater.code_herausfinden(letztes_feedback)
+            print(f"Dein Versuch: {versuch}")
+            # bewertung holen
+            feedback = self.codierer.bewerte_rater_versuch(versuch)
+            print(f"Bewertung: {feedback}")
+
+            letztes_feedback = feedback
+
+            self._zug_list.append(versuch, feedback)
+
+            # prüfen ob gewonnen
+            if feedback.schwarz_anz == 4:
+                print("\nGEWONNEN!")
+                print(f"Du hast die richtige Code in {versuch_nr} Versuchen erraten!")
+                print(f"Geheimcode war: {geheimcode}")
+                return True
+
+        print("\nVERLOREN!")
+        print(f"Die Geheimcode war: {geheimcode}")
+        return False
+
 
 
     @property
     def _alle_zuege(self):
         return self._zug_list
 
-
-
-    def berechnung_rueckmeldung(self, geschaetzte_code, verdeckte_code):
-        """
-        Die Anzahl von Rückmeldung (Wie viele schwarze Stifte und
-        wie viele weissen Stifte davon) wird berechnet.
-        :param geschaetzte_code: Schätzung von Rater
-        :param verdeckte_code: Schätzung von Codierer
-        :return: Tupel Anzahl von Schwarze und Weisse stifte
-        """
-        # Variable zur Zählung richtige Farbe in richtige Position
-        schwarzen_stift = 0
-
-        # Varilable zur Zählung richtige Farbe in falsche Position
-        weissen_stift = 0
-
-        geschaetze_farbcode_list = geschaetzte_code.copy()
-        verdeckte_code_list = verdeckte_code.copy()
-
-        # Überprüfung, wie viele davon schwarze Stift(e)
-        for i in range(len(geschaetzte_code)):
-            if geschaetzte_code[i] == verdeckte_code[i]:
-                schwarzen_stift += 1
-
-                geschaetze_farbcode_list[i] = -1
-                verdeckte_code_list[i] = -1
-
-        #Überprüfung, wie viele davon weiße Stift(e)
-        for i in range(len(geschaetzte_code)):
-            if geschaetzte_code[i] != -1 and geschaetzte_code[i] in verdeckte_code_list:
-                weissen_stift +=1
-
-            # Die Elemente mit -1 einsetzen, um Doppelnutzung zu vermeiden
-            verdeckte_code_list[verdeckte_code_list.index(geschaetzte_code[i])] = -1
-            geschaetzte_code[i] = -1
-
-        return schwarzen_stift, weissen_stift
 
 
 
