@@ -13,6 +13,7 @@ class Algorithmus(ABC):
         self.score_dictionary = {}
         self.alter_rateversuch = ()
         self.moegliche_geheimcodes = []
+        self.schon_geratene_codes = []
 
 
     @abstractmethod
@@ -25,44 +26,87 @@ class KnuthAlgorithmus(Algorithmus):
 
     def raten(self, rueckmeldung: RueckmeldungCode, super_superhirn: bool) -> Farbcode:
         #todo aus der Rückmeldung den guess farbcode holen
+        print("\n=== DEBUG NEUER RATE-VORGANG ===")
 
-        
+        #debug
+        print(f"\n[1] BEREITS GERATENE CODES ({len(self.schon_geratene_codes)}):")
+        for code in list(self.schon_geratene_codes)[-10:]:  # Letzte 10
+            print(f"  - {code}")
 
-        if not self.answer_list:
+        print(f"DEBUG: answer_list Länge: {len(self.answer_list) if self.answer_list else 'leer'}")
+
+        #erster zug
+        if not self.answer_list and rueckmeldung == None: 
             self.answer_list = self.erstelle_answer_list(super_superhirn) #Liste mit allen möglichen Farbkombinationen erstellen
+            print(f"DEBUG: answer_list neu erstellt, Länge: {len(self.answer_list)}")
         
+        print(f"DEBUG: score_dictionary existiert: {bool(self.score_dictionary)}")
+
         #wenn score dictionary noch nicht erstellt 
         if not self.score_dictionary:
             self.score_dictionary = self.erstelle_score_dictionary() #erstellen vom score dictionary
+            print("DEBUG: score_dictionary neu erstellt")
+            #auch debug:
+            if self.score_dictionary:
+                first_key = list(self.score_dictionary.keys())[0]
+                first_value = list(self.score_dictionary[first_key].values())[0]
+                print(f"   - Erster Key: {first_key}")
+                print(f"   - Beispiel Feedback: {first_value}")
+                print(f"   - Keys im score_dict (erste 5): {list(self.score_dictionary.keys())[:5]}")
         
+
         #wenn erster Zug dann ist der erste Rateversuch 1, 1, 2, 2
         if not self.alter_rateversuch:
             neuer_ratecode = (1, 1, 2, 2)
+            print("DEBUG: ERSTER ZUG: rate (1,1,2,2)")
             self.moegliche_geheimcodes = self.answer_list.copy()
             self.alter_rateversuch = neuer_ratecode
             #debug
             print("debug:erster Rateversuch")
         else:
+            print("   → FOLGEZUG")
+            print(f"   - rueckmeldung Parameter: {rueckmeldung}")
+            
+            #Anzahl der schwarzen und weissen pins aus dem Rückmeldung code holen
+            schwarz_anz = 0
+            weiss_anz = 0
+            for pin in rueckmeldung:
+                if pin == Farbe.SCHWARZ:
+                    schwarz_anz += 1
+                if pin == Farbe.WEISS:
+                    weiss_anz += 1
+
+            rueckmeldung_tupel = (schwarz_anz, weiss_anz) #Tupel mit der Rückmeldung erstellen
+            print(f"DEBUG: Extrahiertes Tupel: ({schwarz_anz}, {weiss_anz})")
+            print(f"DEBUG: Pins gezählt: {schwarz_anz} schwarz, {weiss_anz} weiss")
             if not self.moegliche_geheimcodes:
                 self.moegliche_geheimcodes = self.answer_list.copy() #wenn es noch keine Liste von möglichen Codes 
                                                                     #gibt wird erstmal die ganze answer_list benutzt
             
+            
             neue_moegliche_geheimcodes = []
             for geheimcode, feedback in self.score_dictionary[self.alter_rateversuch].items():
-                if feedback == rueckmeldung: #es werden nur geheimcodes in neue mögliche Geheimcodes aufgenommen die mit dem letzten Feedback übereinstimmen
-                    neue_moegliche_geheimcodes.append(geheimcode)
+                if feedback == rueckmeldung_tupel: #es werden nur geheimcodes in neue mögliche Geheimcodes aufgenommen die mit dem letzten Feedback übereinstimmen
+                    if geheimcode not in self.schon_geratene_codes: #nur geheimcode reintun die nicht schonmal geraten wurden
+                        neue_moegliche_geheimcodes.append(geheimcode)
 
             self.moegliche_geheimcodes = neue_moegliche_geheimcodes
             #debug
             print("mögliche Geheimcodes neu gesetzt")
+            print(f"DEBUG: moegliche_geheimcodes Länge: {len(self.moegliche_geheimcodes)}")
+            
+            print(f"DEBUG: moegliche_geheimcodes Länge: {len(self.moegliche_geheimcodes)}")
+            if len(self.moegliche_geheimcodes) == 0:
+                print("⚠️  WARNUNG: Keine möglichen Codes mehr!")
+                print(f"  Rückmeldung war: {rueckmeldung_tupel}")
+                print(f"  Letzter Rateversuch: {self.alter_rateversuch}")#debug ende
             
             if len(self.moegliche_geheimcodes) == 1:
                 neuer_ratecode = self.moegliche_geheimcodes[0]
             else:
-
-                
+                ungeratene_codes = [code for code in self.answer_list if code not in self.schon_geratene_codes]
                 all_worst_cases = {}
-                for testversuch in self.answer_list:
+                for testversuch in ungeratene_codes:
                     anz_feedbacks = {}
                     for geheimcode in self.moegliche_geheimcodes:
                         feedback = self.score_dictionary[testversuch][geheimcode]           
@@ -78,12 +122,26 @@ class KnuthAlgorithmus(Algorithmus):
 
                     all_worst_cases[testversuch] = worst_case_anz
 
+                    #debug
+                print("DEBUG: Min-Max Auswahl:")
+                print(f"  - Mögliche Codes: {len(self.moegliche_geheimcodes)}")
+                print(f"  - Getestete Codes: {len(all_worst_cases)}")
+                    
+                sorted_cases = sorted(all_worst_cases.items(), key=lambda x: x[1])[:5]
+                print("  - Top 5 Kandidaten:")
+                for code, worst_case in sorted_cases:
+                    print(f"    {code}: worst-case = {worst_case}")#debug ende
+
                 niedrigster_worstcase = float('inf')
                 for rateversuch, worst_case in all_worst_cases.items():
                     if worst_case < niedrigster_worstcase:
                         niedrigster_worstcase = worst_case
                         neuer_ratecode = rateversuch
 
+        #debug
+        self.test_meine_rueckmeldung()
+        
+        self.schon_geratene_codes.append(neuer_ratecode)
         neuer_farbcode = [Farbe(f) for f in neuer_ratecode] #ratecode in Farbcode Objekt umwandeln
         return neuer_farbcode
 
@@ -131,6 +189,7 @@ class KnuthAlgorithmus(Algorithmus):
 
 
     def berechne_rueckmeldung(self, rateversuch, geheimcode):
+        
         anz_schwarz = 0
         rateversuch_list = list(rateversuch) #rateversuch Tupel in Liste umwandeln
         geheimcode_list = list(geheimcode)
@@ -153,3 +212,42 @@ class KnuthAlgorithmus(Algorithmus):
             anz_weiss += min(anzahl_rateversuch, anzahl_geheimcode)
     
         return anz_schwarz, anz_weiss
+
+
+    def test_meine_rueckmeldung(self):
+        """Testet deine berechne_rueckmeldung Funktion"""
+        print("\n" + "="*60)
+        print("TEST meiner berechne_rueckmeldung()")
+        print("="*60)
+    
+        test_faelle = [
+            ((1, 1, 2, 2), (1, 1, 1, 1), (2, 0), "Dein Fall 1"),
+            ((1, 2, 3, 4), (1, 1, 1, 1), (1, 0), "Dein Fall 2"),
+            ((1, 1, 1, 1), (1, 1, 1, 1), (4, 0), "Volltreffer"),
+            ((1, 2, 1, 2), (2, 1, 2, 1), (0, 4), "Alle vertauscht"),
+            ((1, 1, 2, 2), (1, 2, 1, 2), (2, 2), "2+2"),
+        ]
+    
+        alle_richtig = True
+    
+        for rate, geheim, erwartet, beschreibung in test_faelle:
+            result = self.berechne_rueckmeldung(rate, geheim)
+            ist_richtig = result == erwartet
+            alle_richtig = alle_richtig and ist_richtig
+        
+            symbol = "✓" if ist_richtig else "❌"
+            print(f"\n{symbol} {beschreibung}")
+            print(f"  Rate:    {rate}")
+            print(f"  Geheim:  {geheim}")
+            print(f"  Erwartet: {erwartet}")
+            print(f"  Bekommen: {result}")
+        
+            if not ist_richtig:
+                print("  ⚠️  FEHLER!")
+    
+        print("\n" + "="*60)
+        if alle_richtig:
+            print("✅ ALLE TESTS BESTANDEN!")
+        else:
+            print("❌ FEHLER GEFUNDEN!")
+        print("="*60)
