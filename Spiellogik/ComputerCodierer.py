@@ -6,16 +6,17 @@ from Farbe import Farbe
 from RueckmeldungCode import RueckmeldungCode
 
 class ComputerCodierer(Codierer):
-    def __init__(self, algorithmus=None, farbe_anzahl=6):
+    def __init__(self, algorithmus=None, steck_plaetze=5, farbe_anzahl=6):
         super().__init__()
         self.algorithmus = algorithmus
+        self.steck_plaetze = steck_plaetze
         self.farbe_anzahl = farbe_anzahl
         self.geheim_code = None
 
     def lege_geheim_code_fest(self) -> Farbcode:
         """wählt random ein geheim code"""
         farben = list(Farbe)[:self.farbe_anzahl]
-        code_farben = random.choices(farben, k=4)
+        code_farben = random.choices(farben, k=self.steck_plaetze)
         self.geheim_code = Farbcode(*code_farben)
         return self.geheim_code
 
@@ -26,20 +27,20 @@ class ComputerCodierer(Codierer):
         schwarz_anz = 0
         weiss_anz = 0
 
-        for i in range(4):
+        for i in range(self.steck_plaetze):
             if guess[i] == geheim[i]:
                 schwarz_anz += 1
                 guess[i] = None #bewertet
                 geheim[i] = None #bewertet
 
-        for i in range(4):
+        for i in range(self.steck_plaetze):
             if guess[i] is not None: #noch nicht bewertet
                 if guess[i] in geheim:
                     weiss_anz += 1
                     index = geheim.index(guess[i])
                     geheim[index] = None
 
-        bewertung = RueckmeldungCode(schwarz_anz, weiss_anz)
+        bewertung = RueckmeldungCode(schwarz_anz, weiss_anz, self.steck_plaetze)
         return bewertung
 
     def versuch_delay(self, sekunden:float):

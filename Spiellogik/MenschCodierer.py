@@ -7,18 +7,25 @@ from Farbcode import Farbcode
 
 class MenschCodierer(Codierer):
 
+    def __init__(self, steck_plaetze=4, farbe_anzahl=6):
+        super().__init__()
+        self.steck_plaetze = steck_plaetze
+        self.farbe_anzahl = farbe_anzahl
+        self.geheim_code = None
+
+
     def lege_geheim_code_fest(self) -> Farbcode:
         code = []
-        for i in range(4):
+        for i in range(self.steck_plaetze):
             while True:
                 try:
                     num = int(input(f"Farbe {i + 1}: "))
-                    if 1 <= num <= 8:
+                    if 1 <= num <= self.farbe_anzahl:
                         farbe = list(Farbe)[num - 1]  # Umwandlung Nummer -> Farbe
                         code.append(farbe)
                         break
                     else:
-                        print("Zahl muss zwischen 1 und 8 sein!")
+                        print(f"Zahl muss zwischen 1 und {self.farbe_anzahl} sein!")
                 except ValueError:
                     print("Bitte Zahl eingeben!")
 
@@ -33,19 +40,19 @@ class MenschCodierer(Codierer):
 
         while True:
             try:
-                schwarz_anz = int(input("Wie viele schwarze Pins(0-4): "))
-                if 0 <= schwarz_anz <= 4:
+                schwarz_anz = int(input(f"Wie viele schwarze Pins(0-{self.steck_plaetze}): "))
+                if 0 <= schwarz_anz <= self.steck_plaetze:
                     break
             except ValueError:
                 print("Bitte Zahl eingeben!")
         while  True:
             try:
-                weiss_anz = int(input("Wie viele weisse Pins(0-4): "))
-                if 0 <= weiss_anz <= 4:
-                    if schwarz_anz + weiss_anz <= 4:
+                weiss_anz = int(input(f"Wie viele weisse Pins(0-{self.steck_plaetze}): "))
+                if 0 <= weiss_anz <= self.steck_plaetze:
+                    if schwarz_anz + weiss_anz <= self.steck_plaetze:
                         break
                     print(f"insgesamt stiftanzahl {schwarz_anz + weiss_anz} ist mehr als 4!")
             except ValueError:
                 print("Bitte Zahl eingeben!")
 
-        return RueckmeldungCode(schwarz_anz, weiss_anz)
+        return RueckmeldungCode(schwarz_anz, weiss_anz, self.steck_plaetze)

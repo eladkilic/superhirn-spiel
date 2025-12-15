@@ -7,33 +7,33 @@ from Zug import Zug
 
 class Spiel(ABC):
 
-    def __init__(self,steck_plaetz,farbe_anzahl,codierer,rater,anleitung,sprache):
+    def __init__(self,codierer,rater,max_versuche):
         """
-
-        :param steck_plaetz: Anzahl der Steckplätze für den Farbcode.
-        :param farbe_anzahl: Anzahl der Farben für den Farbcode
         :param codierer: Spielrolle, die die Rückmeldung zum gegebenen Farbcode liefert.
         :param rater: Spielrolle, die eine Schätzung für den zu erratenden Farbcode abgibt.
         :param anleitung: Anleitung zum Spiel.
         :param sprache: Sprache des Spiels.
         """
-        self._steck_plaetz = steck_plaetz
-        self._farbe_anzahl = farbe_anzahl
         self._codierer = codierer
         self._rater = rater
-        self._max_versuch = 10 # Maximale Anzahl an Versuchen
+        self._max_versuche = max_versuche # Maximale Anzahl an Versuchen
         self._zug_list = [] # Liste von Zügen
-        self._anleitung = anleitung
-        self._sprache = sprache
-
+        #self._anleitung = anleitung
+        #self._sprache = sprache
 
     @property
+    def max_versuche(self):
+        return self._max_versuche
+
+    @property
+    @abstractmethod
     def steck_plaetz(self):
-        return self._steck_plaetz
+        pass
 
     @property
+    @abstractmethod
     def farbe_anzahl(self):
-        return self._farbe_anzahl
+        pass
 
     @property
     def codierer(self):
@@ -45,11 +45,11 @@ class Spiel(ABC):
 
     @property
     def anleitung(self):
-        return self._anleitung
+        None
 
     @property
     def sprache(self):
-        return self._sprache
+        None
 
 
     def spielen(self):
@@ -64,10 +64,11 @@ class Spiel(ABC):
 
         letztes_feedback = None
 
+
         # step 2: rater ratet code
         print("\nstep 2- Rater versucht Code zu raten...")
 
-        for versuch_nr in range(1, self.max_versuche):
+        for versuch_nr in range(1, self.max_versuche+1):
             print(f"\n--- Versuch {versuch_nr}/{self.max_versuche} ---")
 
             print("Machen Sie ein Versuch! ")
@@ -85,14 +86,23 @@ class Spiel(ABC):
             self._zug_list.append(neuer_zug)
 
             # prüfen ob gewonnen
-            if feedback.schwarz_anz == 4:
+            if feedback.schwarz_anz == self.steck_plaetz:
                 print("\nGEWONNEN!")
                 print(f"Du hast die richtige Code in {versuch_nr} Versuchen erraten!")
                 print(f"Geheimcode war: {geheimcode}")
+
+                print("\nSpielverlauf:")
+                for i, zug in enumerate(self._zug_list, 1):
+                    print(f"Versuch {i}: {zug.farbcode} -> {zug.rueckmeldung_code}")
+
                 return True
 
         print("\nVERLOREN!")
         print(f"Die Geheimcode war: {geheimcode}")
+
+        print("\nSpielverlauf:")
+        for i, zug in enumerate(self._zug_list, 1):
+            print(f"Versuch {i}: {zug.farbcode} -> {zug.rueckmeldung_code}")
         return False
 
 
@@ -101,8 +111,9 @@ class Spiel(ABC):
     def _alle_zuege(self):
         return self._zug_list
 
-
-
+    @farbe_anzahl.setter
+    def farbe_anzahl(self, value):
+        self._farbe_anzahl = value
 
 
 class SuperHirn(Spiel):

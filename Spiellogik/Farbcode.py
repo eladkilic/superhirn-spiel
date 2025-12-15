@@ -3,12 +3,9 @@ from Farbe import Farbe
 
 class Farbcode:
 
-    def __init__(self, f1:Farbe, f2:Farbe, f3:Farbe, f4:Farbe) :
-        self.f1 = f1
-        self.f2 = f2
-        self.f3 = f3
-        self.f4 = f4
-        self.code = [f1,f2,f3,f4]
+    def __init__(self, *farben) :
+        self.code = list(farben)
+        self.anzahl = len(farben)
 
     def __getitem__(self, index:int) -> Farbe:
         return self.code[index]
