@@ -41,7 +41,7 @@ class KnuthAlgorithmus(Algorithmus):
             self.moegliche_geheimcodes = self.answer_list.copy()
             self.alter_rateversuch = neuer_ratecode
             #debug
-            print("erster Rateversuch")
+            print("debug:erster Rateversuch")
         else:
             if not self.moegliche_geheimcodes:
                 self.moegliche_geheimcodes = self.answer_list.copy() #wenn es noch keine Liste von möglichen Codes 
