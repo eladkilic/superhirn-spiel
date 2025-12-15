@@ -23,7 +23,10 @@ class MenschRater(Rater):
                         code.append(farbe)
                         break
                     else:
-                        print("Zahl muss zwischen 1 und 8 sein!")
+                        if self.farbe_anzahl == 6:
+                            print("Zahl muss zwischen 1 und 6 sein!")
+                        else:
+                            print("Zahl muss zwischen 1 und 8 sein!")
                 except ValueError:
                     print("Bitte Zahl eingeben!")
 
