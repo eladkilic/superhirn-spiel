@@ -1,12 +1,12 @@
 import unittest
 
-from spiellogic.Codierer import Codierer
-from spiellogic.MenschCodierer import MenschCodierer
-from spiellogic.MenschRater import MenschRater
-from spiellogic.Rater import Rater
-from spiellogic.Spiel import Spiel, SuperHirn, Anleitung, Sprache, Deutsch
-from spiellogic.Farbe import Farbe
-from spiellogic.Farbcode import Farbcode
+from Codierer import Codierer
+from MenschCodierer import MenschCodierer
+from MenschRater import MenschRater
+from Rater import Rater
+from Spiel import Spiel, SuperHirn, Anleitung, Sprache, Deutsch
+from Farbe import Farbe
+from Farbcode import Farbcode
 
 
 # Mock Feedback, der die Anzahl von schwarze und weisse Stifte zurückgibt
