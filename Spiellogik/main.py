@@ -22,7 +22,7 @@ def main():
     if spiel_choice == "1":
         params = {"steck": 4, "farben": 6, "versuche": 10, "name": "SuperHirn"}
     else:
-        params = {"steck": 5, "farben": 8, "versuche": 12, "name": "SuperSuperHirn"}
+        params = {"steck": 5, "farben": 8, "versuche": 10, "name": "SuperSuperHirn"}
 
     if rolle_choice == "1":
         codierer = ComputerCodierer(steck_plaetze=params["steck"], farbe_anzahl=params["farben"])

@@ -21,6 +21,9 @@ class ComputerCodierer(Codierer):
         return self.geheim_code
 
     def bewerte_rater_versuch(self, gegebene_farbcode: Farbcode) -> RueckmeldungCode:
+        if len(gegebene_farbcode.code) != self.steck_plaetze:
+            raise ValueError(f"Rateversuch muss {self.steck_plaetze} Farben haben, hat aber {len(gegebene_farbcode.code)}")
+
         geheim = list(self.geheim_code.code)
         guess = list(gegebene_farbcode.code)
 
