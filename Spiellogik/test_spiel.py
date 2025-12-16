@@ -109,7 +109,7 @@ class TestMethods(unittest.TestCase):
         codierer = MockCodierer()
         rater = MockRater()
 
-        spiel = Spiel(4,6,codierer,rater, Anleitung(Anleitung.handbuch),Deutsch())
+        spiel = SuperHirn(4,6,codierer,rater, Anleitung(Anleitung.handbuch),Deutsch())
 
         result = spiel.spielen()
         # False, weil auch nach mehreren Versuchen keine richtige Schätzung erfolgt.
