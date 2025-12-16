@@ -4,7 +4,9 @@ from Codierer import Codierer
 from MenschCodierer import MenschCodierer
 from MenschRater import MenschRater
 from Rater import Rater
-from Spiel import Spiel, SuperHirn, Anleitung, Sprache, Deutsch
+from Spiel import Spiel, SuperHirn, 
+from Anleitung import Anleitung
+from Sprache import Sprache, Deutsch
 from Farbe import Farbe
 from Farbcode import Farbcode
 
