@@ -43,7 +43,7 @@ class TestMethods(unittest.TestCase):
         # Erwartung spielen returns true
         # und Zugliste enthält 1 Zug
         self.assertTrue(result)
-        self.assertEqual(len(spiel.alle_zuege), 1)
+        self.assertEqual(len(spiel._zug_list), 1)
 
     # Der Geheimcode wurde nach mehrerer Versuche richtig eingschätzt
     # nach zweite Versuch wird gewonnen
@@ -86,7 +86,7 @@ class TestMethods(unittest.TestCase):
         #true, weil nach 2. Versucht wurde die geheimcode richtig geschätzt
         # es gibt insgesamt 2 Züge Objekte in zug liste
         self.assertTrue(result)
-        self.assertEqual(len(spiel.alle_zuege), 2)
+        self.assertEqual(len(spiel._zug_list), 2)
 
     # Verloren nach mehrere versuchen
     # Für Codierer und Rater Mock Klassen werden erstellt.
