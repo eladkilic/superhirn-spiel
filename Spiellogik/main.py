@@ -2,10 +2,14 @@ from ComputerCodierer import ComputerCodierer
 from MenschCodierer import MenschCodierer
 from Spiel import SuperHirn, SuperSuperHirn
 from MenschRater import MenschRater
-from Spiellogik.Spiel import SuperHirn
+from Anleitung import Anleitung
+from Sprache import Deutsch
 
 
 def main():
+    anleitung = Anleitung("")
+    sprache = Deutsch()
+
     print("SUPERHIRN")
     print("\nWelchen Spielmodus wollen Sie?")
     print("1. SuperHirn")
@@ -31,10 +35,11 @@ def main():
         codierer = MenschCodierer(steck_plaetze=params["steck"], farbe_anzahl=params["farben"])
         rater = MenschRater(steck_plaetze=params["steck"], farbe_anzahl=params["farben"])
 
+
     if spiel_choice == "1":
-        spiel = SuperHirn(codierer, rater, params["versuche"])
+        spiel = SuperHirn(4, 6, codierer, rater, anleitung, sprache)
     else:
-        spiel = SuperSuperHirn(codierer, rater, params["versuche"])
+        spiel = SuperSuperHirn(5, 8, codierer, rater, anleitung, sprache)
 
     spiel.spielen()
 

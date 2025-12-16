@@ -1,7 +1,8 @@
 from abc import ABC,abstractmethod
 import numpy as np
 import keyboard
-
+from Codierer import Codierer
+from Rater import Rater
 from Zug import Zug
 
 
@@ -20,7 +21,7 @@ class Spiel(ABC):
         self._farbe_anzahl = farbe_anzahl
         self._codierer = codierer
         self._rater = rater
-        self._max_versuch = 10 # Maximale Anzahl an Versuchen
+        self._max_versuche = 10 # Maximale Anzahl an Versuchen
         self._zug_list = [] # Liste von Zügen
         self._anleitung = anleitung
         self._sprache = sprache
