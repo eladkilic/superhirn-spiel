@@ -17,14 +17,19 @@ class Algorithmus(ABC):
 
 
     @abstractmethod
-    def raten(self, rueckmeldung: RueckmeldungCode, super_superhirn: bool):
+    def raten(self, rueckmeldung: RueckmeldungCode, steck_plaetze, farbe_anzahl):
         pass
 
 
 
 class KnuthAlgorithmus(Algorithmus):
 
-    def raten(self, rueckmeldung: RueckmeldungCode, super_superhirn: bool) -> Farbcode:
+    def raten(self, rueckmeldung: RueckmeldungCode, steck_plaetze, farbe_anzahl) -> Farbcode:
+        if steck_plaetze == 4 and farbe_anzahl == 6:
+            super_superhirn = False
+        if steck_plaetze == 5 and farbe_anzahl == 8:
+            super_superhirn = True
+        
         #todo aus der Rückmeldung den guess farbcode holen
         print("\n=== DEBUG NEUER RATE-VORGANG ===")
 
@@ -143,7 +148,7 @@ class KnuthAlgorithmus(Algorithmus):
         
         self.schon_geratene_codes.append(neuer_ratecode)
         neuer_farbcode = [Farbe(f) for f in neuer_ratecode] #ratecode in Farbcode Objekt umwandeln
-        return neuer_farbcode
+        return Farbcode(neuer_farbcode)
 
     def cartesian_product(self, *farben, positions=4):
         #farben sind die die Farben die zur Verfügung stehen (6 für Superhirn, 8 für SuperSuperhirn)
