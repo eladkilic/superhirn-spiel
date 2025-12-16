@@ -219,40 +219,4 @@ class KnuthAlgorithmus(Algorithmus):
         return anz_schwarz, anz_weiss
 
 
-    def test_meine_rueckmeldung(self):
-        """Testet deine berechne_rueckmeldung Funktion"""
-        print("\n" + "="*60)
-        print("TEST meiner berechne_rueckmeldung()")
-        print("="*60)
     
-        test_faelle = [
-            ((1, 1, 2, 2), (1, 1, 1, 1), (2, 0), "Dein Fall 1"),
-            ((1, 2, 3, 4), (1, 1, 1, 1), (1, 0), "Dein Fall 2"),
-            ((1, 1, 1, 1), (1, 1, 1, 1), (4, 0), "Volltreffer"),
-            ((1, 2, 1, 2), (2, 1, 2, 1), (0, 4), "Alle vertauscht"),
-            ((1, 1, 2, 2), (1, 2, 1, 2), (2, 2), "2+2"),
-        ]
-    
-        alle_richtig = True
-    
-        for rate, geheim, erwartet, beschreibung in test_faelle:
-            result = self.berechne_rueckmeldung(rate, geheim)
-            ist_richtig = result == erwartet
-            alle_richtig = alle_richtig and ist_richtig
-        
-            symbol = "✓" if ist_richtig else "❌"
-            print(f"\n{symbol} {beschreibung}")
-            print(f"  Rate:    {rate}")
-            print(f"  Geheim:  {geheim}")
-            print(f"  Erwartet: {erwartet}")
-            print(f"  Bekommen: {result}")
-        
-            if not ist_richtig:
-                print("  ⚠️  FEHLER!")
-    
-        print("\n" + "="*60)
-        if alle_richtig:
-            print("✅ ALLE TESTS BESTANDEN!")
-        else:
-            print("❌ FEHLER GEFUNDEN!")
-        print("="*60)
