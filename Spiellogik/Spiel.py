@@ -7,19 +7,23 @@ from Zug import Zug
 
 class Spiel(ABC):
 
-    def __init__(self,codierer,rater,max_versuche):
+    def __init__(self,steck_plaetz,farbe_anzahl,codierer: Codierer,rater: Rater,anleitung,sprache):
         """
+        :param steck_plaetz: Anzahl der Steckplätze für den Farbcode.
+        :param farbe_anzahl: Anzahl der Farben für den Farbcode
         :param codierer: Spielrolle, die die Rückmeldung zum gegebenen Farbcode liefert.
         :param rater: Spielrolle, die eine Schätzung für den zu erratenden Farbcode abgibt.
         :param anleitung: Anleitung zum Spiel.
         :param sprache: Sprache des Spiels.
         """
+        self._steck_plaetz = steck_plaetz
+        self._farbe_anzahl = farbe_anzahl
         self._codierer = codierer
         self._rater = rater
-        self._max_versuche = max_versuche # Maximale Anzahl an Versuchen
+        self._max_versuch = 10 # Maximale Anzahl an Versuchen
         self._zug_list = [] # Liste von Zügen
-        #self._anleitung = anleitung
-        #self._sprache = sprache
+        self._anleitung = anleitung
+        self._sprache = sprache
 
     @property
     def max_versuche(self):
