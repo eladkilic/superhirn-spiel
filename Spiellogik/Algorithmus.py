@@ -3,6 +3,8 @@ from collections import Counter
 from Farbcode import Farbcode
 from RueckmeldungCode import RueckmeldungCode
 from Farbe import Farbe
+import random
+from collections import defaultdict
 
 
 class Algorithmus(ABC):
@@ -23,6 +25,7 @@ class Algorithmus(ABC):
 
 
 class KnuthAlgorithmus(Algorithmus):
+
 
     def raten(self, rueckmeldung: RueckmeldungCode, steck_plaetze, farbe_anzahl) -> Farbcode:
         if steck_plaetze == 4 and farbe_anzahl == 6:
@@ -65,7 +68,7 @@ class KnuthAlgorithmus(Algorithmus):
             neuer_ratecode = (1, 1, 2, 2)
             print("DEBUG: ERSTER ZUG: rate (1,1,2,2)")
             self.moegliche_geheimcodes = self.answer_list.copy()
-            self.alter_rateversuch = neuer_ratecode
+            #self.alter_rateversuch = neuer_ratecode
             #debug
             print("debug:erster Rateversuch")
         else:
@@ -144,11 +147,11 @@ class KnuthAlgorithmus(Algorithmus):
                         neuer_ratecode = rateversuch
 
         #debug
-        self.test_meine_rueckmeldung()
-        
+        #self.test_meine_rueckmeldung()
         self.schon_geratene_codes.append(neuer_ratecode)
         neuer_farbcode = [Farbe(f) for f in neuer_ratecode] #ratecode in Farbcode Objekt umwandeln
-        return Farbcode(neuer_farbcode)
+        self.alter_rateversuch = neuer_ratecode
+        return Farbcode(*neuer_farbcode) #* entpackt die Liste
 
     def cartesian_product(self, *farben, positions=4):
         #farben sind die die Farben die zur Verfügung stehen (6 für Superhirn, 8 für SuperSuperhirn)
@@ -219,4 +222,155 @@ class KnuthAlgorithmus(Algorithmus):
         return anz_schwarz, anz_weiss
 
 
+class SimplerAlgorithmus(Algorithmus):
+    
+    def __init__(self):
+        super().__init__()
+        self.code_heaufigkeiten = defaultdict(int) #wie oft jeder code schon vorgekommen ist in der liste der möglichen codes
+        
+
+    def raten(self, rueckmeldung: RueckmeldungCode, steck_plaetze, farbe_anzahl) -> Farbcode:
+        if steck_plaetze == 4 and farbe_anzahl == 6:
+            super_superhirn = False
+        if steck_plaetze == 5 and farbe_anzahl == 8:
+            super_superhirn = True
+
+        #erster zug
+        if not self.answer_list and rueckmeldung == None: 
+            self.answer_list = self.erstelle_answer_list(super_superhirn) #Liste mit allen möglichen Farbkombinationen erstellen
+    
+        #wenn score dictionary noch nicht erstellt
+        if not self.score_dictionary:
+            self.score_dictionary = self.erstelle_score_dictionary() #erstellen vom score dictionary
+            
+        #wenn es noch keinen Rateversuch davor gab
+        if not self.alter_rateversuch:
+            if not super_superhirn:
+                neuer_ratecode = tuple(random.randint(1, 6) for _ in range(4)) #random zahlen zwischen 1 und 6 für den ersten Rateversuch
+            if super_superhirn:
+                neuer_ratecode = tuple(random.randint(1, 8) for _ in range(5)) #random zahlen zwischen 1 und 8 für den ersten Rateversuch (supersuperhirn)
+            self.moegliche_geheimcodes = self.answer_list.copy() #wenn erster zug dann sind mögliche codes alle
+            #self.alter_rateversuch = neuer_ratecode 
+
+        #wenn es schon einen rateversuch davor gab
+        else: 
+            #Anzahl der schwarzen und weissen pins aus dem Rückmeldung code holen
+            schwarz_anz = 0
+            weiss_anz = 0
+            for pin in rueckmeldung: #Anzahl der schwarzen und weissen stecker zählen
+                if pin == Farbe.SCHWARZ:
+                    schwarz_anz += 1
+                if pin == Farbe.WEISS:
+                    weiss_anz += 1
+            rueckmeldung_tupel = (schwarz_anz, weiss_anz) #Tupel mit der Rückmeldung erstellen
+
+            neue_moegliche_geheimcodes = []
+            
+            for geheimcode, feedback in self.score_dictionary[self.alter_rateversuch].items():
+                if feedback == rueckmeldung_tupel: #es werden nur geheimcodes in neue mögliche Geheimcodes aufgenommen die mit dem letzten Feedback übereinstimmen
+                    if geheimcode not in self.schon_geratene_codes: #nur geheimcode reintun die nicht schonmal geraten wurden
+                        neue_moegliche_geheimcodes.append(geheimcode)
+                
+            feedback_verteilung = {}
+            for geheimcode, feedback in self.score_dictionary[self.alter_rateversuch].items():
+                if feedback not in feedback_verteilung:
+                    feedback_verteilung[feedback] = 0
+                feedback_verteilung[feedback] += 1
+
+            self.moegliche_geheimcodes = neue_moegliche_geheimcodes
+
+            #für alle möglichen geheimcodes ihr vorkommen in dem dict von code häufigkeiten um eins erhöhen
+            for code in self.moegliche_geheimcodes:
+                self.code_heaufigkeiten[code] += 1
+
+            # wenn nur noch ein farbcode in der Liste der möglichen codes dann ist das die Lösung
+            if len(self.moegliche_geheimcodes) == 1:
+                neuer_ratecode = self.moegliche_geheimcodes[0]
+
+            else: 
+                # es wird eine zufällige Zahö zwischen 1 und 8 ausgewählt
+                rand_num = random.randint(1, 8) #wenn die Zahl 1 ist, dann wird der schnellere 
+                #Algorithmus zum auswählen des neuen codes benutzt
+                if rand_num == 1:
+                    #hier wird der häufigste code aus den möglichen codes ausgewählt
+                    heaufigster_code = None
+                    meiste_heaufigkeit = -1
+                    for code in self.moegliche_geheimcodes:
+                        heaufigkeit = self.code_heaufigkeiten[code]
+                    
+                        if heaufigkeit > meiste_heaufigkeit:
+                            meiste_heaufigkeit = heaufigkeit
+                            heaufigster_code = code
+                    if heaufigster_code:
+                        neuer_ratecode = heaufigster_code
+                else:
+                    #ansonsten wird ein random farbcode aus den möglichen farbcodes benutzt
+                    neuer_ratecode = random.choice(self.moegliche_geheimcodes)
+
+
+        self.schon_geratene_codes.append(neuer_ratecode)
+        neuer_farbcode = [Farbe(f) for f in neuer_ratecode] #ratecode in Farbcode Objekt umwandeln
+        self.alter_rateversuch = neuer_ratecode 
+        return Farbcode(*neuer_farbcode) #* entpackt die Liste
+    
+
+    def cartesian_product(self, *farben, positions=4):
+        #farben sind die die Farben die zur Verfügung stehen (6 für Superhirn, 8 für SuperSuperhirn)
+        #positions ist die Anzahl der Positionen (4 für Superhirn, 5 für SuperSuperhirn)
+        if positions < 0:
+            raise ValueError("Positionen müssen größer als 0 sein")
+        farben_als_tuple = tuple(farben) #wandelt die Liste mit dem Faben in tupel um
+
+        result = [[]] #leere Liste erstellen
+        for _ in range(positions):
+            result = [x+[y] for x in result for y in farben_als_tuple]
+
+        for product in result:
+            yield tuple(product)
+
+    #Liste mit allen möglichen Farbkombinationen erstellen
+    def erstelle_answer_list(self, super_superhirn: bool): 
+
+        if not super_superhirn: #wenn normaler Superhirn Spiel dann 6 Farben und 4 Positionen
+            answer_list = self.cartesian_product(*[1, 2, 3, 4, 5, 6], positions=4)
+        if super_superhirn:
+            answer_list = self.cartesian_product(*[1, 2, 3, 4, 5, 6, 7, 8], positions=5)
+
+        return list(answer_list)
+    
+    def erstelle_score_dictionary(self):
+        #score dictionary mit [Rateversuch][Geheimcode] -> Rückmeldung, also ein dict mit innerem dict
+        for rateversuch in self.answer_list:
+            inner_dict = {} #inneres dict erstellen
+            for geheimcode in self.answer_list:
+                anz_schwarz, anz_weiss = self.berechne_rueckmeldung(rateversuch, geheimcode) #für jeden geheimcode die rückmeldung berechnen
+                inner_dict[geheimcode] = (anz_schwarz, anz_weiss) #Rückmeldung in innerem dict speichern
+            self.score_dictionary[rateversuch] = inner_dict #inneres dict für jeden rateversuch speichern 
+
+        return self.score_dictionary
+    
+    def berechne_rueckmeldung(self, rateversuch, geheimcode):
+        
+        anz_schwarz = 0
+        rateversuch_list = list(rateversuch) #rateversuch Tupel in Liste umwandeln
+        geheimcode_list = list(geheimcode)
+        copy_rateversuchlist = rateversuch_list.copy()
+        copy_geheimcodelist = geheimcode_list.copy()
+        i = 0
+        while i < len(copy_rateversuchlist):
+            if copy_rateversuchlist[i] == copy_geheimcodelist[i]:
+                anz_schwarz += 1
+                copy_rateversuchlist.pop(i) #Element an index i aus Liste entfernen
+                copy_geheimcodelist.pop(i)
+            else:
+                i += 1
+            
+        anz_weiss = 0
+        #zählen wie oft jede Farbe im Rateversuch vorkommt
+        for farbe in set(copy_rateversuchlist):
+            anzahl_rateversuch = copy_rateversuchlist.count(farbe)
+            anzahl_geheimcode = copy_geheimcodelist.count(farbe)
+            anz_weiss += min(anzahl_rateversuch, anzahl_geheimcode)
+    
+        return anz_schwarz, anz_weiss
     
